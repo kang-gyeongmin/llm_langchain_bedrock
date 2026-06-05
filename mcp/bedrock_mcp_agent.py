@@ -113,6 +113,26 @@ class BedrockMCPAgent:
     # =============================================================
 
     # 프롬프트(사용자 요청) 처리
+    async def process_query(self, user_input:str) -> str:
+        print(f'\n사용자 입력: {user_input}\n')
+        # 1. 메시지 구성
+        messages = [ HumanMessage(content=user_input) ]
+        # 2. 메시지 전달하여 그래프 실행
+        try:
+            # 그래프 실행
+            result = self.graph.invoke({"messages":messages})
+            # 최종 메시지 추출
+            last_msg = result['messages'][-1]
+            if hasattr(last_msg, 'content'):
+                res = last_msg.content
+            else:
+                res = str(last_msg)
+            print(f'\n에이전트 응답 {res}')
+            return res
+        except Exception as e:
+            msg = f'\n메시지 처리 중 에러 발생 {e}'
+            print(msg)
+            return msg
     
     # 메모리 정리
     
@@ -121,9 +141,19 @@ class BedrockMCPAgent:
 # 4. 메인함수
 async def main():
     # BedrockMCPAgent 생성
-    # 사용자 입력 대기 -> 무한루프 / 1회성
-    # BedrockMCPAgent의 사용자 요청 처리 함수 호출
-    pass
+    agent = BedrockMCPAgent()
+    try:
+        agent.initialize()
+
+        # 사용자 입력 대기 -> 무한루프 / 1회성
+        query = input('\n프롬프트 입력\n> ').strip()
+
+        # BedrockMCPAgent의 사용자 요청 처리 함수 호출
+        if query:
+            await agent.process_query( query )
+            
+    except Exception as e:
+        print(f'main() 오류 발생 {e}') 
 
 # 5. 서비스 가동
 if __name__ == '__main__':
